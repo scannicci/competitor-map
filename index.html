@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mappatura Competitors – V3</title>
+  <style>
+    :root{
+      --bg:#0f1115; --panel:#161a22; --muted:#2a3040; --text:#e8ecf1; --sub:#a7b1c2; --grid:#2c3244;
+      --accent:#7aa2ff; --danger:#ff6b6b;
+    }
+    html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,#0d1016,#10131a);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Arial}
+    header{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--muted);position:sticky;top:0;background:#0f1115cc;backdrop-filter:blur(8px);z-index:10}
+    header h1{font-size:18px;margin:0}
+    header .meta{font-size:12px;color:var(--sub)}
+    .wrap{display:grid;grid-template-columns: 388px 1fr; gap:16px; padding:16px}
+    aside{background:var(--panel);border:1px solid var(--muted);border-radius:12px;padding:14px;position:sticky;top:68px;height:calc(100dvh - 96px);overflow:auto}
+    aside h2{font-size:14px;margin:8px 0 6px;color:var(--sub);text-transform:uppercase;letter-spacing:.08em}
+    .search{display:flex;gap:6px;align-items:center}
+    .search input{flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--muted);background:#0f121a;color:var(--text)}
+    label{display:block;margin:8px 0 4px;font-size:12px;color:var(--sub)}
+    input[type="range"], select, input[type="text"]{width:100%}
+    .btn{border:1px solid var(--muted);background:#0f121a;color:var(--text);padding:8px 10px;border-radius:10px;cursor:pointer;font-weight:600}
+    .btn.primary{background:linear-gradient(180deg,#2847ff,#1b36d6);border:none}
+    .btn.danger{background:linear-gradient(180deg,#ff6b6b,#ff4d4d);border:none}
+    .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+    .brand-list{margin-top:10px;display:grid;gap:6px}
+    .brand-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+    .brand-item:hover{background:#0f121a;border-color:var(--muted)}
+    .brand-item.active{outline:2px solid var(--accent);background:#0b1020}
+    .brand-item img.logo{width:20px;height:20px;border-radius:4px;object-fit:contain;background:#fff}
+    .brand-item .tag{margin-left:auto;font-size:10px;color:var(--sub);border:1px solid var(--muted);border-radius:999px;padding:2px 6px}
+    .grid-wrap{background:var(--panel);border:1px solid var(--muted);border-radius:12px;padding:8px}
+    .grid{display:grid;grid-template-columns:140px repeat(3,1fr);grid-auto-rows:220px;border:1px solid var(--muted);border-radius:10px;overflow:hidden}
+    .grid .head{background:#0f121a;border-bottom:1px solid var(--muted);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .grid .row-head{background:#0f121a;border-right:1px solid var(--muted);padding:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700}
+    .cell{position:relative;border-right:1px solid var(--muted);border-bottom:1px solid var(--muted);overflow:hidden;
+      background:repeating-linear-gradient(0deg,transparent,transparent 39px,var(--grid) 40px),
+                 repeating-linear-gradient(90deg,transparent,transparent 39px,var(--grid) 40px);}
+    .cell .axes{position:absolute;inset:8px;border:1px dashed var(--grid);border-radius:8px}
+    .cell .axis-label-x,.cell .axis-label-y{position:absolute;font-size:10px;color:var(--sub);background:#0f1115bf;padding:2px 6px;border-radius:8px;pointer-events:none}
+    .cell .axis-label-x{left:50%;transform:translateX(-50%);bottom:2px}
+    .cell .axis-label-y{top:50%;transform:translateY(-50%) rotate(-90deg);left:4px}
+    .cell .counter{position:absolute;top:4px;right:6px;font-size:10px;color:var(--sub);background:#0f121a;padding:2px 6px;border-radius:8px;border:1px solid var(--muted)}
+    .plot{position:absolute;inset:16px 14px 22px 24px}
+    .brand-node{position:absolute;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#0b1020;border:1px solid var(--muted);cursor:grab;user-select:none;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+    .brand-node.dragging{cursor:grabbing;box-shadow:0 8px 20px rgba(0,0,0,.6)}
+    .brand-node img{max-width:90%;max-height:90%;object-fit:contain;background:#fff;border-radius:4px}
+    .brand-node .abbr{font-size:10px;font-weight:800;color:var(--text);text-align:center;line-height:1.1;padding:2px}
+    .brand-node .tooltip{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:#0f121a;border:1px solid var(--muted);border-radius:8px;padding:2px 6px;font-size:10px;color:var(--sub);pointer-events:none;white-space:nowrap}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px}
+    .pill{border:1px solid var(--muted);background:#0f121a;color:var(--sub);padding:6px 10px;border-radius:999px;font-size:12px}
+    .pill strong{color:var(--text)}
+    .small{font-size:12px;color:var(--sub)}
+    .section{border-top:1px solid var(--muted);margin-top:12px;padding-top:12px}
+    .row2{display:grid;grid-template-columns:1fr 1fr; gap:8px}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Mappatura Competitors – V3</h1>
+  <div class="meta">Settore × Target • X: Mood (Classic → Trendy) • Y: Prezzo (Medio-alto → Alto)</div>
+</header>
+<div class="wrap">
+  <aside>
+    <h2>Modifica / Ricerca</h2>
+    <div class="search">
+      <input id="searchInput" type="text" placeholder="Cerca brand o categoria…">
+      <button id="clearSearch" class="btn">×</button>
+    </div>
+    <div id="brandList" class="brand-list"></div>
+    <div class="section">
+      <h2>Brand selezionato</h2>
+      <div id="selectedBrandLabel" class="small">Nessun brand</div>
+      <label>Mood</label><input id="moodRange" type="range" min="0" max="100" step="1" disabled>
+      <label>Prezzo</label><input id="priceRange" type="range" min="0" max="100" step="1" disabled>
+      <label>Settore</label><select id="sectorSel" disabled></select>
+      <label>Target</label><select id="targetSel" disabled></select>
+      <div class="btn-row">
+        <label class="btn">Carica logo<input id="logoInput" type="file" accept="image/*" style="display:none" disabled></label>
+        <select id="farfetchMarket" disabled>
+          <option value="auto">Mercato (auto)</option>
+          <option value="men">Men</option>
+          <option value="women">Women</option>
+        </select>
+        <button class="btn" id="openFarfetch" disabled>Apri Farfetch</button>
+        <button class="btn danger" id="removeLogo" disabled>Rimuovi logo</button>
+      </div>
+    </div>
+    <div class="section">
+      <h2>Aggiungi nuovo brand</h2>
+      <label>Nome brand</label>
+      <input id="newName" type="text" placeholder="Es. Remy Eyewear">
+      <div class="row2">
+        <div>
+          <label>Settore</label>
+          <select id="newSector"></select>
+        </div>
+        <div>
+          <label>Target</label>
+          <select id="newTarget"></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label>Mood (0-100)</label>
+          <input id="newMood" type="range" min="0" max="100" step="1" value="50">
+        </div>
+        <div>
+          <label>Prezzo (0-100)</label>
+          <input id="newPrice" type="range" min="0" max="100" step="1" value="50">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="addBrand">Aggiungi brand</button>
+      </div>
+      <div class="small">Dopo l'aggiunta, selezionalo nella lista per caricare il logo.</div>
+    </div>
+    <div class="section">
+      <h2>Azioni</h2>
+      <div class="btn-row">
+        <button class="btn" id="saveState">Salva</button>
+        <button class="btn" id="resetState">Reset posizioni</button>
+        <button class="btn" id="exportJson">Esporta JSON</button>
+        <label class="btn">Importa JSON<input id="importJson" type="file" accept="application/json" style="display:none"></label>
+      </div>
+      <div class="small">Le posizioni e i loghi (base64) sono salvati in questo browser tramite localStorage.</div>
+    </div>
+  </aside>
+  <main>
+    <div class="toolbar">
+      <span class="pill">Cluster: <strong id="totalClusters">0</strong></span>
+      <span class="pill">Brand: <strong id="totalBrands">0</strong></span>
+      <span class="pill">Assi <input id="toggleAxes" type="checkbox" checked></span>
+    </div>
+    <div class="grid-wrap">
+      <div class="grid" id="grid"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  const sectorOrder = ["Moda", "Gioiello", "Pelle", "House brands", "Giapponesi", "Designer", "Motori"];
+  const targetOrder = ["Uomo", "Donna", "Unisex"];
+  const initialBrands = [{"id": "zilli__moda__uomo", "name": "Zilli", "sector": "Moda", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "giorgio-armani__moda__uomo", "name": "Giorgio Armani", "sector": "Moda", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "brioni__moda__uomo", "name": "Brioni", "sector": "Moda", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "dior__moda__uomo", "name": "Dior", "sector": "Moda", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "tom-ford__moda__uomo", "name": "Tom Ford", "sector": "Moda", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "philipp-plein__moda__uomo", "name": "Philipp Plein", "sector": "Moda", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "chanel__moda__donna", "name": "Chanel", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "balenciaga__moda__donna", "name": "Balenciaga", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "balmain__moda__donna", "name": "Balmain", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "miu-miu__moda__donna", "name": "Miu Miu", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "valentino__moda__donna", "name": "Valentino", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "dior__moda__donna", "name": "Dior", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "tom-ford__moda__donna", "name": "Tom Ford", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "philipp-plein__moda__donna", "name": "Philipp Plein", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "isabel-marant__moda__donna", "name": "Isabel Marant", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "fendi__moda__donna", "name": "Fendi", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "marni__moda__donna", "name": "Marni", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "chlo\u00e9__moda__donna", "name": "Chlo\u00e9", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "thom-browne__moda__donna", "name": "Thom Browne", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "palm-angels__moda__donna", "name": "Palm Angels", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "tory-burch__moda__donna", "name": "Tory Burch", "sector": "Moda", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "moncler__moda__unisex", "name": "Moncler", "sector": "Moda", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "off-white__moda__unisex", "name": "Off-White", "sector": "Moda", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "bulgari__gioiello__uomo", "name": "Bulgari", "sector": "Gioiello", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "cartier__gioiello__uomo", "name": "Cartier", "sector": "Gioiello", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "boucheron__gioiello__uomo", "name": "Boucheron", "sector": "Gioiello", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "chopard__gioiello__uomo", "name": "Chopard", "sector": "Gioiello", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "gold-wood__gioiello__uomo", "name": "Gold & Wood", "sector": "Gioiello", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "fred__gioiello__uomo", "name": "Fred", "sector": "Gioiello", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "tag-heuer__gioiello__uomo", "name": "TAG Heuer", "sector": "Gioiello", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "bulgari__gioiello__donna", "name": "Bulgari", "sector": "Gioiello", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "cartier__gioiello__donna", "name": "Cartier", "sector": "Gioiello", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "boucheron__gioiello__donna", "name": "Boucheron", "sector": "Gioiello", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "chopard__gioiello__donna", "name": "Chopard", "sector": "Gioiello", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "gold-wood__gioiello__donna", "name": "Gold & Wood", "sector": "Gioiello", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "tiffany-co__gioiello__donna", "name": "Tiffany & Co.", "sector": "Gioiello", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "swarovski__gioiello__donna", "name": "Swarovski", "sector": "Gioiello", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "prada__pelle__uomo", "name": "Prada", "sector": "Pelle", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "gucci__pelle__uomo", "name": "Gucci", "sector": "Pelle", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "louis-vuitton__pelle__donna", "name": "Louis Vuitton", "sector": "Pelle", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "prada__pelle__unisex", "name": "Prada", "sector": "Pelle", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "gucci__pelle__unisex", "name": "Gucci", "sector": "Pelle", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "john-dalia__house-brands__uomo", "name": "John Dalia", "sector": "House brands", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "cazal__house-brands__donna", "name": "Cazal", "sector": "House brands", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "john-dalia__house-brands__donna", "name": "John Dalia", "sector": "House brands", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "linda-farrow__house-brands__donna", "name": "Linda Farrow", "sector": "House brands", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "chrome-hearts__house-brands__unisex", "name": "Chrome Hearts", "sector": "House brands", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "dita__house-brands__unisex", "name": "Dita", "sector": "House brands", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "mykita__house-brands__unisex", "name": "Mykita", "sector": "House brands", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "cutler-gross__house-brands__unisex", "name": "Cutler & Gross", "sector": "House brands", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "kuboraum__house-brands__unisex", "name": "Kuboraum", "sector": "House brands", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "ahlem__house-brands__unisex", "name": "Ahlem", "sector": "House brands", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "rigards__house-brands__unisex", "name": "Rigards", "sector": "House brands", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "oliver-peoples__house-brands__unisex", "name": "Oliver Peoples", "sector": "House brands", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "jacques-marie-mage__house-brands__unisex", "name": "Jacques Marie Mage", "sector": "House brands", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "vava__house-brands__unisex", "name": "Vava", "sector": "House brands", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "lgr__house-brands__unisex", "name": "L.G.R.", "sector": "House brands", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "masunaga__giapponesi__uomo", "name": "Masunaga", "sector": "Giapponesi", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "yohji-yamamoto__giapponesi__uomo", "name": "Yohji Yamamoto", "sector": "Giapponesi", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "matsuda__giapponesi__donna", "name": "Matsuda", "sector": "Giapponesi", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "matsuda__giapponesi__unisex", "name": "Matsuda", "sector": "Giapponesi", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "masunaga__giapponesi__unisex", "name": "Masunaga", "sector": "Giapponesi", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "yohji-yamamoto__giapponesi__unisex", "name": "Yohji Yamamoto", "sector": "Giapponesi", "target": "Unisex", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "alain-mikli__designer__donna", "name": "Alain Mikli", "sector": "Designer", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "piero-massaro__designer__donna", "name": "Piero Massaro", "sector": "Designer", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "jean-paul-gaultier__designer__donna", "name": "Jean Paul Gaultier", "sector": "Designer", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "porsche-design__motori__uomo", "name": "Porsche Design", "sector": "Motori", "target": "Uomo", "mood": 50, "price": 50, "logoDataUrl": null}, {"id": "maybach__motori__donna", "name": "Maybach", "sector": "Motori", "target": "Donna", "mood": 50, "price": 50, "logoDataUrl": null}];
+  const STORAGE_KEY = "competitorMapV3";
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const esc = CSS && CSS.escape ? CSS.escape : (s) => s.replace(/[^a-zA-Z0-9_-]/g,"-");
+
+  function buildSelectors(){
+    $("#sectorSel").innerHTML = sectorOrder.map(s=>`<option value="${s}">${s}</option>`).join("");
+    $("#targetSel").innerHTML = targetOrder.map(t=>`<option value="${t}">${t}</option>`).join("");
+    $("#newSector").innerHTML = sectorOrder.map(s=>`<option value="${s}">${s}</option>`).join("");
+    $("#newTarget").innerHTML = targetOrder.map(t=>`<option value="${t}">${t}</option>`).join("");
+  }
+
+  function gridId(sector, target){
+    return `cell__${sector}__${target}`.toLowerCase().replace(/[^a-z0-9_-]/g,"-");
+  }
+  function countId(sector, target){
+    return `count__${sector}__${target}`.toLowerCase().replace(/[^a-z0-9_-]/g,"-");
+  }
+
+  function buildGrid(){
+    const grid = $("#grid");
+    grid.innerHTML = "";
+    grid.appendChild(el("div",{class:"head"},"Settore \\ Target"));
+    for(const t of targetOrder) grid.appendChild(el("div",{class:"head"},t));
+    for(const s of sectorOrder){
+      grid.appendChild(el("div",{class:"row-head"},s));
+      for(const t of targetOrder){
+        const id = gridId(s,t);
+        const cnt = countId(s,t);
+        const cell = el("div",{class:"cell", id:id, "data-sector":s, "data-target":t});
+        const plot = el("div",{class:"plot"});
+        const axes = el("div",{class:"axes"});
+        const counter = el("div",{class:"counter", id:cnt},"0");
+        const labelX = el("div",{class:"axis-label-x"},"Classic ← Mood → Trendy");
+        const labelY = el("div",{class:"axis-label-y"},"Prezzo: Alto ↑ / ↓ Medio-alto");
+        cell.append(axes, plot, labelX, labelY, counter);
+        grid.appendChild(cell);
+      }
+    }
+    $("#totalClusters").textContent = sectorOrder.length * targetOrder.length;
+  }
+
+  function el(tag, attrs={}, children=[]){
+    const n = document.createElement(tag);
+    for(const [k,v] of Object.entries(attrs)){
+      if(k==="class") n.className=v;
+      else if(k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else if(k==="html") n.innerHTML=v;
+      else n.setAttribute(k,v);
+    }
+    (Array.isArray(children)?children:[children]).forEach(c => n.appendChild(typeof c==="string"?document.createTextNode(c):c));
+    return n;
+  }
+
+  function abbr(name){
+    const clean = name.replace(/[^A-Za-z0-9 ]/g," ").trim();
+    const parts = clean.split(/\s+/);
+    if(parts.length===1) return parts[0].slice(0,4).toUpperCase();
+    return (parts[0][0]||"") + (parts[1][0]||"");
+  }
+
+  let brands = JSON.parse(JSON.stringify(initialBrands));
+  function loadLocal(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    try{
+      const data = JSON.parse(raw);
+      if(Array.isArray(data.brands)){
+        const map = new Map(data.brands.map(b=>[b.id,b]));
+        brands = brands.map(b => map.get(b.id) ?? b);
+        data.brands.forEach(b=>{ if(!brands.find(x=>x.id===b.id)) brands.push(b); });
+      }
+    }catch(e){ console.warn(e); }
+  }
+  function saveLocal(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({brands}));
+    flash("Salvato.");
+  }
+
+  function render(){
+    for(const s of sectorOrder){
+      for(const t of targetOrder){
+        const cnt = brands.filter(b=>b.sector===s && b.target===t).length;
+        const elc = document.querySelector(`#${esc(countId(s,t))}`);
+        if(elc) elc.textContent = String(cnt);
+      }
+    }
+    $$(".plot").forEach(p=>p.innerHTML="");
+    for(const b of brands){
+      const pid = gridId(b.sector,b.target);
+      const plot = document.querySelector(`#${esc(pid)} .plot`);
+      if(!plot) continue;
+      const node = el("div",{class:"brand-node", "data-id":b.id});
+      const tip = el("div",{class:"tooltip"},`Mood ${b.mood} • Prezzo ${b.price}`);
+      if(b.logoDataUrl) node.appendChild(el("img",{src:b.logoDataUrl, alt:b.name}));
+      else node.appendChild(el("div",{class:"abbr", title:b.name}, abbr(b.name)));
+      node.appendChild(tip);
+      node.style.left = `calc(${b.mood}% - 18px)`;
+      node.style.top  = `calc(${100 - b.price}% - 18px)`;
+      enableDrag(node, plot, b);
+      node.addEventListener("dblclick", ()=>selectBrand(b.id));
+      plot.appendChild(node);
+    }
+    const list = $("#brandList"); list.innerHTML="";
+    const term = $("#searchInput").value.trim().toLowerCase();
+    brands
+      .filter(b => b.name.toLowerCase().includes(term) || b.sector.toLowerCase().includes(term) || b.target.toLowerCase().includes(term))
+      .sort((a,b)=>a.name.localeCompare(b.name,"it"))
+      .forEach(b => {
+        const item = el("div",{class:"brand-item","data-id":b.id,onclick:()=>selectBrand(b.id)});
+        const img = b.logoDataUrl? el("img",{class:"logo",src:b.logoDataUrl}) : null;
+        item.append(img || el("div",{class:"logo",style:"width:20px;height:20px;border-radius:4px;background:#0b1020;border:1px solid var(--muted)"}));
+        item.append(el("div",{},[el("div",{},b.name), el("div",{class:"small"},`${b.sector} • ${b.target}`)]));
+        item.append(el("div",{class:"tag"},`M${b.mood}/P${b.price}`));
+        list.appendChild(item);
+      });
+    $("#totalBrands").textContent = brands.length;
+    if(selectedId) selectBrand(selectedId, false);
+  }
+
+  let selectedId = null;
+  function selectBrand(id, scroll=true){
+    selectedId = id;
+    const b = brands.find(x=>x.id===id);
+    $("#selectedBrandLabel").textContent = b ? `${b.name} • ${b.sector} • ${b.target} — Mood ${b.mood} / Prezzo ${b.price}` : "Nessun brand";
+    const lock = !b;
+    $("#moodRange").disabled = lock;
+    $("#priceRange").disabled = lock;
+    $("#sectorSel").disabled = lock;
+    $("#targetSel").disabled = lock;
+    $("#logoInput").disabled = lock;
+    $("#openFarfetch").disabled = lock;
+    $("#removeLogo").disabled = lock;
+    $("#farfetchMarket").disabled = lock;
+    if(b){
+      $("#moodRange").value = b.mood;
+      $("#priceRange").value = b.price;
+      $("#sectorSel").value = b.sector;
+      $("#targetSel").value = b.target;
+      if(scroll) {
+        const item = document.querySelector(`.brand-item[data-id="${esc(id)}"]`);
+        if(item) item.scrollIntoView({block:"center"});
+      }
+    }
+    $$(".brand-item").forEach(n => n.classList.toggle("active", n.getAttribute("data-id")===id));
+  }
+
+  function enableDrag(node, container, brand){
+    let dragging=false, rect=null;
+    node.addEventListener("pointerdown", (e)=>{dragging=true;rect=container.getBoundingClientRect();node.setPointerCapture(e.pointerId);node.classList.add("dragging");});
+    node.addEventListener("pointermove", (e)=>{
+      if(!dragging) return;
+      const x = Math.min(Math.max(e.clientX - rect.left, 0), rect.width);
+      const y = Math.min(Math.max(e.clientY - rect.top , 0), rect.height);
+      brand.mood = Math.round((x/rect.width)*100);
+      brand.price = Math.round(100 - (y/rect.height)*100);
+      node.style.left = `calc(${brand.mood}% - 18px)`;
+      node.style.top  = `calc(${100 - brand.price}% - 18px)`;
+      const tip = node.querySelector(".tooltip"); if(tip) tip.textContent = `Mood ${brand.mood} • Prezzo ${brand.price}`;
+      if(selectedId===brand.id){
+        $("#moodRange").value = brand.mood;
+        $("#priceRange").value = brand.price;
+        $("#selectedBrandLabel").textContent = `${brand.name} • ${brand.sector} • ${brand.target} — Mood ${brand.mood} / Prezzo ${brand.price}`;
+      }
+    });
+    node.addEventListener("pointerup", (e)=>{dragging=false;node.releasePointerCapture(e.pointerId);node.classList.remove("dragging");});
+  }
+
+  // Inputs
+  $("#moodRange").addEventListener("input", e=>{const b = brands.find(x=>x.id===selectedId); if(!b) return; b.mood=+e.target.value; render();});
+  $("#priceRange").addEventListener("input", e=>{const b = brands.find(x=>x.id===selectedId); if(!b) return; b.price=+e.target.value; render();});
+  $("#sectorSel").addEventListener("change", e=>{const b = brands.find(x=>x.id===selectedId); if(!b) return; b.sector=e.target.value; render();});
+  $("#targetSel").addEventListener("change", e=>{const b = brands.find(x=>x.id===selectedId); if(!b) return; b.target=e.target.value; render();});
+  $("#logoInput").addEventListener("change", async (e)=>{const f=e.target.files?.[0];const b=brands.find(x=>x.id===selectedId); if(!f||!b) return; const fr=new FileReader(); fr.onload=()=>{b.logoDataUrl=fr.result; render();}; fr.readAsDataURL(f);});
+  $("#removeLogo").addEventListener("click", ()=>{const b=brands.find(x=>x.id===selectedId); if(!b) return; b.logoDataUrl=null; render();});
+
+  $("#openFarfetch").addEventListener("click", ()=>{
+    const b = brands.find(x=>x.id===selectedId); if(!b) return;
+    const sel = $("#farfetchMarket").value;
+    let market;
+    if(sel==="auto"){
+      market = b.target === "Donna" ? "women" : "men";
+    } else {
+      market = sel;
+    }
+    const brandSlug = encodeURIComponent(b.name.toLowerCase().replace(/&/g,"").replace(/\s+/g,"-"));
+    const url = `https://www.farfetch.com/it/shopping/${market}/${brandSlug}-items.aspx`;
+    window.open(url, "_blank");
+  });
+
+  // Add new brand
+  $("#addBrand").addEventListener("click", ()=>{
+    const name = $("#newName").value.trim();
+    const sector = $("#newSector").value;
+    const target = $("#newTarget").value;
+    const mood = +$("#newMood").value;
+    const price = +$("#newPrice").value;
+    if(!name) { alert("Inserisci il nome del brand"); return; }
+    const id = `${name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}__${sector.toLowerCase().replace(/[^a-z0-9]+/g,"-")}__${target.toLowerCase().replace(/[^a-z0-9]+/g,"-")}`;
+    if(brands.find(b=>b.id===id)){ alert("Questo brand esiste già in questo cluster."); return; }
+    brands.push({id,name,sector,target,mood,price,logoDataUrl:null});
+    $("#newName").value="";
+    render();
+    const b = brands.find(x=>x.id===id);
+    if(b) selectBrand(b.id);
+  });
+
+  $("#saveState").addEventListener("click", saveLocal);
+  $("#resetState").addEventListener("click", ()=>{if(!confirm("Ripristinare tutte le posizioni al centro?")) return; brands.forEach(b=>{b.mood=50;b.price=50;}); render();});
+  $("#exportJson").addEventListener("click", ()=>{const data={brands, exportedAt:new Date().toISOString()}; const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="competitor_map_v3.json"; a.click(); URL.revokeObjectURL(a.href);});
+  $("#importJson").addEventListener("change", async (e)=>{const f=e.target.files?.[0]; if(!f) return; const txt=await f.text(); try{const data=JSON.parse(txt); if(Array.isArray(data.brands)){brands=data.brands; render(); flash("Import completato.");} else alert("JSON non valido.");}catch(_){alert("Errore JSON");} });
+  $("#toggleAxes").addEventListener("change", e=>{const on=e.target.checked; $$(".axes,.axis-label-x,.axis-label-y").forEach(k=>k.style.display=on?"":"none");});
+  $("#searchInput").addEventListener("input", render);
+  $("#clearSearch").addEventListener("click", ()=>{$("#searchInput").value=""; render();});
+
+  function flash(msg){
+    const n = el("div",{style:"position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f121a;border:1px solid var(--muted);padding:8px 12px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:9999"},msg);
+    document.body.appendChild(n); setTimeout(()=>n.remove(),1600);
+  }
+
+  // Init
+  buildSelectors();
+  buildGrid();
+  loadLocal();
+  render();
+})();
+</script>
+</body>
+</html>
